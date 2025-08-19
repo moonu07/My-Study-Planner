@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Study Planner</title>
+  <link rel="stylesheet" href="styles.css"> <!-- Corrected file name -->
+</head>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
+<body>
+  <h1>📚 Smart Study Planner</h1>
+
+  <!-- Subjects to drag -->
+  <div id="subjects">
+    <div class="subject" draggable="true">Math</div>
+    <div class="subject" draggable="true">DSA</div>
+    <div class="subject" draggable="true">OS</div>
+    <div class="subject" draggable="true">DBMS</div>
+  </div>
+
+  <!-- New Subject Addition -->
+  <div id="add-subject" style="margin-bottom:20px;">
+    <input type="text" id="newSubject" placeholder="Add new subject" style="padding:8px;font-size:1rem;">
+    <button onclick="addSubject()">Add Subject</button>
+  </div>
+
+  <!-- Timetable grid -->
+  <table id="timetable">
+    <thead>
+      <tr>
+        <th>time</th>
+        <th>Monday</th>
+        <th>Tuesday</th>
+        <th>Wednesday</th>
+        <th>Thursday</th>
+        <th>Friday</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>08:00</td><td class="dropzone"></td><td class="dropzone"></td><td class="dropzone"></td><td class="dropzone"></td><td class="dropzone"></td></tr>
+      <tr><td>09:00</td><td class="dropzone"></td><td class="dropzone"></td><td class="dropzone"></td><td class="dropzone"></td><td class="dropzone"></td></tr>
+      <tr><td>10:00</td><td class="dropzone"></td><td class="dropzone"></td><td class="dropzone"></td><td class="dropzone"></td><td class="dropzone"></td></tr>
+      <tr><td>11:00</td><td class="dropzone"></td><td class="dropzone"></td><td class="dropzone"></td><td class="dropzone"></td><td class="dropzone"></td></tr>
+      <tr><td>12:00</td><td class="dropzone"></td><td class="dropzone"></td><td class="dropzone"></td><td class="dropzone"></td><td class="dropzone"></td></tr>
+      <tr><td>01:00</td><td class="dropzone"></td><td class="dropzone"></td><td class="dropzone"></td><td class="dropzone"></td><td class="dropzone"></td></tr>
+    </tbody>
+  </table>
+
+  <button id="saveBtn">Save Timetable</button>
+  <button id="loadBtn">Load Timetable</button>
+  <button id="exportBtn">Export Timetable as PDF</button>
+
+  <!-- Login Modal -->
+  <div id="loginModal" class="modal">
+    <div class="modal-content">
+      <h2 id="modalTitle">Sign In</h2>
+      <div id="errorMsg" style="color:red; min-height:24px;"></div>
+      <input type="text" id="username" placeholder="Username"><br>
+      <input type="password" id="password" placeholder="Password"><br>
+      <div id="passwordRules" style="display:none; color:#555; font-size:0.95em; text-align:left; margin:0 0 10px 0;">
+        <ul style="margin:0 0 0 20px; padding:0;">
+          <li>At least 6 characters</li>
+          <li>At least one uppercase letter</li>
+          <li>At least one lowercase letter</li>
+          <li>At least one number</li>
+        </ul>
+      </div>
+      <button id="loginBtn" onclick="login()">Sign In</button>
+      <button id="signupBtn" onclick="showSignUp()" style="background:#4CAF50;">Sign Up</button>
+      <button id="doSignupBtn" onclick="signup()" style="display:none;background:#4CAF50;">Create Account</button>
+      <button id="backToLoginBtn" onclick="showSignIn()" style="display:none;">Back to Sign In</button>
+    </div>
+  </div>
+
+  <!-- Analytics Section -->
+  <div id="analytics" style="margin: 30px auto; max-width: 700px; background: rgba(255,255,255,0.8); border-radius: 12px; padding: 24px;">
+    <h2 style="color:#2196F3;">📊 Study Time Analytics</h2>
+    <div id="progress"></div>
+    <div id="suggestions" style="margin-top:18px; font-size:1.1rem;"></div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+function addSubject() {
+  const input = document.getElementById('newSubject');
+  const value = input.value.trim();
+  if (value) {
+    const div = document.createElement('div');
+    div.className = 'subject';
+    div.draggable = true;
+    div.innerText = value;
+    document.getElementById('subjects').appendChild(div);
+    input.value = '';
+    // Add drag events
+    div.addEventListener("dragstart", (e) => {
+      e.dataTransfer.setData("text/plain", div.innerText);
+      setTimeout(() => div.classList.add("dragging"), 0);
+    });
+    div.addEventListener("dragend", () => div.classList.remove("dragging"));
+  }
+}
+
+// Simple localStorage-based user system (for demo only)
+let isSignUp = false;
+
+window.onload = function() {
+  document.getElementById('loginModal').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+  showSignIn();
+};
+
+function showSignUp() {
+  isSignUp = true;
+  document.getElementById('modalTitle').innerText = 'Sign Up';
+  document.getElementById('loginBtn').style.display = 'none';
+  document.getElementById('signupBtn').style.display = 'none';
+  document.getElementById('doSignupBtn').style.display = '';
+  document.getElementById('backToLoginBtn').style.display = '';
+  document.getElementById('passwordRules').style.display = '';
+  document.getElementById('errorMsg').innerText = '';
+}
+
+function showSignIn() {
+  isSignUp = false;
+  document.getElementById('modalTitle').innerText = 'Sign In';
+  document.getElementById('loginBtn').style.display = '';
+  document.getElementById('signupBtn').style.display = '';
+  document.getElementById('doSignupBtn').style.display = 'none';
+  document.getElementById('backToLoginBtn').style.display = 'none';
+  document.getElementById('passwordRules').style.display = 'none';
+  document.getElementById('errorMsg').innerText = '';
+}
+
+function signup() {
+  const u = document.getElementById('username').value.trim();
+  const p = document.getElementById('password').value.trim();
+  if (!u || !p) {
+    document.getElementById('errorMsg').innerText = 'Please enter username and password.';
+    return;
+  }
+  if (!validatePassword(p)) {
+    document.getElementById('errorMsg').innerText = 'Password does not meet the rules.';
+    return;
+  }
+  if (localStorage.getItem('user_' + u)) {
+    document.getElementById('errorMsg').innerText = 'Username already exists.';
+    return;
+  }
+  localStorage.setItem('user_' + u, p);
+  document.getElementById('errorMsg').style.color = 'green';
+  document.getElementById('errorMsg').innerText = 'Account created! Please sign in.';
+  setTimeout(showSignIn, 1200);
+}
+
+function login() {
+  const u = document.getElementById('username').value.trim();
+  const p = document.getElementById('password').value.trim();
+  if (!u || !p) {
+    document.getElementById('errorMsg').innerText = 'Please enter username and password.';
+    return;
+  }
+  const stored = localStorage.getItem('user_' + u);
+  if (!stored) {
+    document.getElementById('errorMsg').innerText = 'User not found. Please sign up.';
+    return;
+  }
+  if (stored !== p) {
+    document.getElementById('errorMsg').innerText = 'Incorrect password.';
+    return;
+  }
+  document.getElementById('loginModal').style.display = 'none';
+  document.body.style.overflow = 'auto';
+}
+
+function validatePassword(p) {
+  return (
+    p.length >= 6 &&
+    /[A-Z]/.test(p) &&
+    /[a-z]/.test(p) &&
+    /\d/.test(p)
+  );
+}
+
+function showReminder() {
+  // Find today's first study slot
+  const days = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+  const now = new Date();
+  const todayIdx = now.getDay() === 0 ? 6 : now.getDay() - 1; // JS: 0=Sunday
+  const timetable = document.getElementById('timetable');
+  if (!timetable) return;
+  const rows = timetable.querySelectorAll('tbody tr');
+  let reminder = "";
+  for (let r = 0; r < rows.length; r++) {
+    const cells = rows[r].querySelectorAll('td');
+    if (cells.length > todayIdx + 1) {
+      const subject = cells[todayIdx + 1].innerText.trim();
+      if (subject) {
+        reminder = `⏰ Your first study slot today (${days[todayIdx]}): ${subject} at ${cells[0].innerText}`;
+        break;
+      }
+    }
+  }
+  if (reminder) alert(reminder);
+}
+window.addEventListener('DOMContentLoaded', showReminder);
+</script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+body {
+  font-family: 'Comic Sans MS', 'Comic Sans', cursive, Arial, sans-serif;
+  text-align: center;
+  background: #2e2552; /* Deep purple */
+  background-image: url('images/background.jpg'); /* Optional: your stars/space image */
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+h1 {
+  color: #001f54; /* Navy blue */
+  font-size: 3.5rem;
+  margin-top: 30px;
+  margin-bottom: 30px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  font-family: 'Comic Sans MS', 'Comic Sans', cursive, Arial, sans-serif;
+}
+
+table {
+  width: 90%;
+  max-width: 1100px;
+  margin: 40px auto;
+  border-collapse: separate;
+  border-spacing: 12px 10px; /* Add space between columns and rows */
+  font-size: 1.2rem;
+  background: transparent;
+  box-shadow: none;
+}
+
+th, td {
+  border: none;
+  padding: 18px 12px;
+  text-align: center;
+  min-width: 90px;
+  min-height: 40px;
+  font-family: 'Comic Sans MS', 'Comic Sans', cursive, Arial, sans-serif;
+}
+
+th {
+  background: #f7336a; /* Bright pink/red */
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: bold;
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+}
+
+td {
+  background: #fff;
+  color: #333;
+  border-radius: 8px;
+  font-size: 1.1rem;
+}
+
+tr td:first-child, tr th:first-child {
+  background: #f7336a; /* Same as header */
+  color: #fff;
+  font-weight: bold;
+  border-radius: 8px;
+}
+
+tr.break-row td {
+  background: #ffe082 !important;
+  color: #f7336a !important;
+  font-weight: bold;
+}
+
+#subjects {
+  display: flex;
+  justify-content: center;
+  margin: 20px;
+}
+
+.subject {
+  padding: 15px 25px;
+  margin: 5px;
+  background: #4CAF50;
+  color: white;
+  border-radius: 5px;
+  cursor: grab;
+  font-size: 1.2rem;
+}
+
+button {
+  font-size: 1.3rem;
+  padding: 18px 36px;
+  margin: 20px 18px 50px 18px;
+  border: none;
+  border-radius: 8px;
+  background-color: #2196F3;
+  color: white;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+button:hover {
+  background-color: #1769aa;
+}
+
+.modal {
+  display: flex;
+  position: fixed;
+  z-index: 1000;
+  left: 0; top: 0; width: 100vw; height: 100vh;
+  background: rgba(0,0,0,0.4);
+  align-items: center;
+  justify-content: center;
+}
+.modal-content {
+  background: #fff;
+  border-radius: 20px;
+  padding: 40px 30px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  text-align: center;
+  min-width: 300px;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.modal-content input {
+  padding: 10px;
+  margin: 10px 0;
+  width: 80%;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+}
+.modal-content button {
+  font-size: 1.1rem;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  background: #2196F3;
+  color: #fff;
+  cursor: pointer;
+}
+
+<script>
+window.onload = function() {
+  document.getElementById('loginModal').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+};
+function login() {
+  // Simple login check (no backend)
+  const u = document.getElementById('username').value.trim();
+  const p = document.getElementById('password').value.trim();
+  if (u && p) {
+    document.getElementById('loginModal').style.display = 'none';
+    document.body.style.overflow = 'auto';
+  } else {
+    alert('Please enter username and password.');
+  }
+}
+</script>
